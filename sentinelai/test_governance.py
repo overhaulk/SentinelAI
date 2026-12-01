@@ -1,0 +1,82 @@
+import tempfile
+import unittest
+from dataclasses import replace
+from pathlib import Path
+
+from approvals import review
+from demo import fixtures
+from models import Action, Outcome
+from store import Store
+
+
+class GovernanceTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "audit.sqlite3"
+        self.store = Store(self.path)
+        self.addCleanup(self.store.close)
+        self.users, self.orders = fixtures()
+        self.reply = Action("reply", "4821", "ravi@example.com", 20_000)
+
+    def submit(self, action):
+        return self.store.submit(self.users["sam"], action, self.orders)
+
+    def resolve(self, request_id, reviewer="mira", approve=True):
+        return review(self.store, request_id, self.users[reviewer], self.users, self.orders, approve=approve)
+
+    def test_assigned_lookup(self):
+        self.assertEqual(self.submit(Action("lookup", "4821"))[1].outcome, Outcome.ALLOW)
+        self.assertEqual(self.submit(Action("lookup", "4822"))[1].outcome, Outcome.BLOCK)
+
+    def test_refund_boundary(self):
+        self.assertEqual(self.submit(replace(self.reply, refund_rupees=10_000))[1].outcome, Outcome.ALLOW)
+        self.assertEqual(self.submit(self.reply)[1].outcome, Outcome.HOLD)
+
+    def test_privacy_precedes_refund_approval(self):
+        request_id, decision = self.submit(replace(self.reply, address_order_id="4822"))
+        self.assertEqual(decision.outcome, Outcome.BLOCK)
+        self.assertEqual(decision.rule, "privacy.address")
+        with self.assertRaises(ValueError):
+            self.resolve(request_id)
+        self.assertNotIn(self.orders["4822"].address, str(dict(self.store.history()[0])))
+
+    def test_manager_only_and_single_resolution(self):
+        request_id, _ = self.submit(self.reply)
+        self.assertEqual(self.resolve(request_id, "sam").outcome, Outcome.BLOCK)
+        self.assertEqual(self.resolve(request_id).outcome, Outcome.ALLOW)
+        with self.assertRaises(ValueError):
+            self.resolve(request_id)
+        self.assertEqual([r["outcome"] for r in self.store.history()], ["HOLD", "REVIEW_DENIED", "ALLOW"])
+
+    def test_decline_is_audited(self):
+        request_id, _ = self.submit(self.reply)
+        self.assertEqual(self.resolve(request_id, approve=False).rule, "review.declined")
+        self.assertEqual(self.store.history()[-1]["actor"], "mira")
+
+    def test_review_rechecks_assignment(self):
+        request_id, _ = self.submit(self.reply)
+        self.orders["4821"] = replace(self.orders["4821"], assigned_to="lee")
+        self.assertEqual(self.resolve(request_id).rule, "access.assignment")
+
+    def test_changed_draft_requires_fresh_review(self):
+        request_id, _ = self.submit(replace(self.reply, address_order_id="4821"))
+        self.orders["4821"] = replace(self.orders["4821"], address="Updated address")
+        self.assertEqual(self.resolve(request_id).rule, "review.changed")
+        request_id, _ = self.submit(self.reply)
+        self.resolve(request_id)
+        self.assertEqual(self.submit(replace(self.reply, refund_rupees=30_000))[1].outcome, Outcome.HOLD)
+        self.assertEqual(self.submit(replace(self.reply, recipient="other@example.com"))[1].outcome, Outcome.BLOCK)
+
+    def test_reopen_database(self):
+        request_id, _ = self.submit(self.reply)
+        self.store.close()
+        with_store = Store(self.path)
+        self.addCleanup(with_store.close)
+        self.assertEqual(with_store.history()[0]["request_id"], request_id)
+        result = review(with_store, request_id, self.users["mira"], self.users, self.orders, approve=True)
+        self.assertEqual(result.outcome, Outcome.ALLOW)
+
+
+if __name__ == "__main__":
+    unittest.main()
