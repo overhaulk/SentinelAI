@@ -11,7 +11,7 @@ app_port: 7860
 
 SentinelAI is a Python MCP gateway for testing what an AI assistant may read, send, or change. Its support demo follows one order from a database lookup through an email reply, a policy decision, and an investigation. Every decision carries a reason and a request ID.
 
-[Download the v0.1.0 ZIP](https://github.com/overhaulk/SentinelAI/releases/download/v0.1.0/SentinelAI-v0.1.0.zip) · [Quick start](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [Tools and HTTP API](docs/reference.md)
+[Try the live policy demo](https://huggingface.co/spaces/jexce/sentinelai) · [Download the v0.1.0 ZIP](https://github.com/overhaulk/SentinelAI/releases/download/v0.1.0/SentinelAI-v0.1.0.zip) · [Quick start](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [Tools and HTTP API](docs/reference.md)
 
 ## Problem statement
 
