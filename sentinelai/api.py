@@ -2,9 +2,11 @@
 import os
 from contextlib import asynccontextmanager, closing
 from dataclasses import asdict
+from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from approvals import review
@@ -61,6 +63,28 @@ def create_app():
 
     app = FastAPI(title="SentinelAI Governance API", version="1.0", lifespan=lifespan,
                   description="Submit an order action as Sam. Inspect the saved draft and review it as Mira.")
+
+    @app.get("/", include_in_schema=False)
+    def home():
+        return FileResponse(Path(__file__).with_name("demo.html"))
+
+    @app.get("/healthz", include_in_schema=False)
+    def health():
+        with closing(Store(database)) as store:
+            store.db.execute("SELECT seq FROM audit LIMIT 1").fetchone()
+        return {"status": "ok"}
+
+    @app.post("/demo/{scenario}")
+    def run_demo(scenario: Literal["lookup", "refund", "privacy"]):
+        actions = {
+            "lookup": Action("lookup", "4821"),
+            "refund": Action("reply", "4821", orders["4821"].verified_email, 20000),
+            "privacy": Action("reply", "4821", orders["4821"].verified_email, address_order_id="4822"),
+        }
+        with closing(Store(":memory:")) as store:
+            request_id, decision = store.submit(users["sam"], actions[scenario], orders)
+            evidence = get_decision_evidence(store, request_id, users["sam"])
+        return {"request_id": request_id, **asdict(decision), "evidence": evidence["events"][0]}
 
     @app.post("/actions", status_code=201)
     def submit(action: ProposedAction, user: User = Depends(authenticate)) -> Verdict:

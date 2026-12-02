@@ -101,7 +101,7 @@ class GovernanceHttpTests(LocalServerTestCase):
     def test_docs_credentials_and_input(self):
         self.assertEqual(self.client.get("/docs").status_code, 200)
         schema = self.client.get("/openapi.json").json()
-        self.assertEqual(set(schema["paths"]), {"/actions", "/actions/{request_id}", "/actions/{request_id}/evidence",
+        self.assertEqual(set(schema["paths"]), {"/demo/{scenario}", "/actions", "/actions/{request_id}", "/actions/{request_id}/evidence",
                                                "/actions/{request_id}/review", "/content/screen",
                                                "/remediations/{request_id}/review"})
         self.assertEqual(self.request("GET", "/actions/unknown", None).status_code, 401)

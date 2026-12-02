@@ -1,11 +1,13 @@
 """Authenticated Streamable HTTP tools for the two fictional support threads."""
 from contextlib import closing
 from dataclasses import asdict
+import os
 from typing import Annotated
 
 from fastapi import HTTPException
 from fastapi.security import HTTPBearer
 from mcp.server.fastmcp import Context, FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -18,7 +20,14 @@ from store import Store
 
 
 def build_mcp(database, orders, authenticate):
-    server = FastMCP("SentinelAI", stateless_http=True, streamable_http_path="/tools")
+    host = os.getenv("SPACE_HOST") or os.getenv("HF_SPACE_HOST")
+    security = None
+    if host:
+        security = TransportSecuritySettings(
+            allowed_hosts=[host, "127.0.0.1:*", "localhost:*", "[::1]:*"],
+            allowed_origins=[f"https://{host}", "http://127.0.0.1:*", "http://localhost:*"],
+        )
+    server = FastMCP("SentinelAI", stateless_http=True, streamable_http_path="/tools", transport_security=security)
 
     @server.tool()
     def get_order_status(order_id: Annotated[str, Field(pattern=r"^[0-9]{1,20}$")], ctx: Context) -> dict[str, object]:

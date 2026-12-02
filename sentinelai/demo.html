@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentinelAI · Policy demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d26;color:#ecf2ed;font:17px/1.5 system-ui,sans-serif}main{max-width:840px;margin:auto;padding:clamp(24px,6vw,76px) 24px}header{color:#83ddc5;font-weight:650}h1{font:clamp(36px,6vw,62px)/1.07 Georgia,serif;max-width:640px;margin:28px 0 12px}p{max-width:650px}nav{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0}button{font:inherit;cursor:pointer;padding:10px 16px;border-radius:8px;color:inherit;background:#20323e;border:1px solid #65808b}button[aria-pressed=true]{background:#b4efdf;color:#102624}section{padding:20px;border-left:3px solid #83ddc5;background:#192b36}h2{font-size:23px;margin:0}small{color:#c1d2d1}a{color:#a2e8d2}footer{margin-top:30px}
+</style></head><body><main><header>SentinelAI / Policy demo</header><h1>Should this action go ahead?</h1>
+<p>Sam is assigned to order 4821. Choose an action to see how the gateway handles access, refund promises, and customer privacy.</p>
+<nav aria-label="Test an action"><button data-case="lookup">Look up order</button><button data-case="refund">Promise ₹20,000</button><button data-case="privacy">Include another address</button></nav>
+<section aria-live="polite"><h2 id="decision">Choose an action</h2><p id="reason">Each run uses fictional data and an isolated audit ledger.</p><small id="source"></small></section>
+<footer><a href="/docs">API docs</a> · <a href="https://github.com/overhaulk/SentinelAI">GitHub</a></footer></main>
+<script>
+const buttons=document.querySelectorAll('nav button');
+for(const button of buttons) button.onclick=async()=>{
+  for(const b of buttons){b.disabled=true;b.setAttribute('aria-pressed',String(b===button))}
+  try{
+    const response=await fetch('/demo/'+button.dataset.case,{method:'POST'});
+    if(!response.ok)throw new Error();
+    const data=await response.json();
+    document.querySelector('#decision').textContent=data.outcome;
+    document.querySelector('#reason').textContent=data.reason;
+    document.querySelector('#source').textContent=data.rule+' · Policy '+data.evidence.policy.version+' · '+data.evidence.citation;
+  }catch{document.querySelector('#decision').textContent='Unable to evaluate';document.querySelector('#reason').textContent='Try again when the service is ready.';document.querySelector('#source').textContent=''}
+  finally{for(const b of buttons)b.disabled=false}
+};
+</script></body></html>

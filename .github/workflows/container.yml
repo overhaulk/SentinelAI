@@ -1,0 +1,19 @@
+name: Container verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: docker build -t sentinelai .
+      - run: docker run --rm sentinelai python -m unittest -q
+      - name: Exercise the running container
+        run: |
+          docker run -d --name gateway -p 127.0.0.1:7860:7860 sentinelai
+          curl -fsS --retry 20 --retry-delay 2 --retry-connrefused http://localhost:7860/healthz
+          for entry in lookup:ALLOW refund:HOLD privacy:BLOCK; do
+            curl -fsS -X POST "http://localhost:7860/demo/${entry%:*}" | jq -e --arg outcome "${entry#*:}" '.outcome == $outcome'
+          done

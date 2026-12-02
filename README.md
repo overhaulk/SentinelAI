@@ -1,3 +1,12 @@
+---
+title: SentinelAI
+emoji: 🛡️
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+---
+
 # SentinelAI — Enterprise Agent Security & Governance
 
 SentinelAI is a Python MCP gateway for testing what an AI assistant may read, send, or change. Its support demo follows one order from a database lookup through an email reply, a policy decision, and an investigation. Every decision carries a reason and a request ID.
@@ -9,6 +18,8 @@ SentinelAI is a Python MCP gateway for testing what an AI assistant may read, se
 A support employee asks an assistant to check order 4821 and reply to the customer. The employee has access to a mailbox and an order database. That access alone cannot tell the assistant whether it may include another customer's address or promise a ₹20,000 refund. SentinelAI evaluates the specific employee, order, recipient and proposed action before the connected tool executes.
 
 ## How it works
+
+![Local browser demo evaluating an assigned lookup, refund promise, and cross-customer address](docs/policy-demo.gif)
 
 ```mermaid
 flowchart TD
@@ -35,6 +46,22 @@ flowchart TD
 | Investigate the blocked reply | Retrieve cited evidence and propose manager review of Sam’s otherwise permitted replies for 24 hours. |
 
 ## Quick start
+
+### Browser demo with Docker
+
+From the checkout root, run `docker build -t sentinelai .` and then
+`docker run --rm -p 127.0.0.1:7860:7860 sentinelai`. Open `http://localhost:7860`.
+Each button evaluates a fixed fictional action in a fresh in-memory database.
+The image includes the checksum-verified text classifier. The first build downloads about 747 MB of model assets.
+
+For Hugging Face Spaces select Docker and CPU Basic. The Space uses port 7860 and
+serves readiness at `/healthz`. The public scenarios work without credentials.
+To use protected routes or MCP, set distinct `SENTINEL_SAM_TOKEN` and
+`SENTINEL_MIRA_TOKEN` values in **Settings → Secrets**. The MCP client uses
+`https://<space-host>/connect/tools` with the employee credential. The container's
+SQLite ledger is ephemeral across Space restarts. See [Docker Spaces](https://huggingface.co/docs/hub/spaces-sdks-docker).
+
+### Local Python walkthrough
 
 Use Python 3.13 and a terminal. The commands below use Windows PowerShell. Start in the extracted release folder containing this README, or clone the repository with `git clone https://github.com/overhaulk/SentinelAI.git` and enter `SentinelAI`.
 

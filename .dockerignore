@@ -1,0 +1,5 @@
+**
+!sentinelai/
+!sentinelai/*.py
+!sentinelai/*.html
+!sentinelai/requirements.txt
