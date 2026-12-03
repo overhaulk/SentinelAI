@@ -22,6 +22,10 @@ def routine_windows(seed, size):
     """Synthetic support workload for development; independent seeds for fit/calibration."""
     rng = Random(seed)
     for _ in range(size):
+        # Batch reconciliation revisits a small order set many times in five minutes.
+        if rng.random() < 0.20:
+            yield Window(rng.randint(30, 240), rng.randint(2, 8), 0)
+            continue
         calls = rng.randint(1, 20)
         yield Window(calls, rng.randint(1, min(6, calls)), int(rng.random() < 0.12))
 

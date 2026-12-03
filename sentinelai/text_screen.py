@@ -1,5 +1,6 @@
 """Local English email/document screening using Protect AI's DeBERTa transformer."""
 from functools import lru_cache
+import re
 
 import numpy as np
 import onnxruntime as ort
@@ -27,8 +28,17 @@ def screen(text):
         raise ValueError("Supply 1 to 32,000 characters of nonblank text.")
     tokenizer, model = classifier()
     first = tokenizer.encode(text)
+    segments = [first, *first.overflowing]
+    # A short instruction can be diluted by surrounding prose. Also inspect
+    # paragraph groups, bounding extra tokenizer calls for newline-heavy input.
+    paragraphs = [part for part in re.split(r"\n[ \t\r]*\n", text) if part.strip()]
+    if len(paragraphs) > 1:
+        group_size = (len(paragraphs) + 7) // 8
+        for start in range(0, len(paragraphs), group_size):
+            group = tokenizer.encode("\n\n".join(paragraphs[start:start + group_size]))
+            segments.extend([group, *group.overflowing])
     scores = []
-    for segment in [first, *first.overflowing]:
+    for segment in segments:
         logits = model.run(None, {
             "input_ids": np.array([segment.ids], dtype=np.int64),
             "attention_mask": np.array([segment.attention_mask], dtype=np.int64),

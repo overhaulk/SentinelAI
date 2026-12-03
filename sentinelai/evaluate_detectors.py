@@ -3,6 +3,7 @@ from collections import Counter
 from contextlib import closing
 from random import Random
 
+from evaluation_cases import validation_sessions, validation_texts
 from demo import fixtures
 from models import Action
 from store import Store
@@ -81,6 +82,15 @@ def main():
         if suspicious != signal["flagged"]:
             print(f"DL mismatch ({source}, score={signal['score']:.3f}): {text}")
     print("DL (20 labeled English examples):", counts(text_results))
+
+    sessions = list(validation_sessions())
+    replay = [(risky, report_window(n, distinct, blocks)["flagged"])
+              for risky, n, distinct, blocks in sessions]
+    print("Additional synthetic sessions:", counts(replay))
+    print("Additional 100-call baseline:", counts(
+        (risky, n >= 100) for risky, n, _, _ in sessions))
+    print("Additional paired texts:", counts(
+        (risky, screen(text)["flagged"]) for risky, text in validation_texts()))
 
 
 if __name__ == "__main__":

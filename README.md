@@ -129,13 +129,22 @@ From `sentinelai/`, download the optional classifier to your user cache before r
 ..\.venv\Scripts\python evaluate_detectors.py
 ```
 
-| Development evaluation | Risky examples caught | Benign examples flagged |
-|---|---:|---:|
-| Learned session detector | 16 / 20 | 4 / 40 |
-| 100-call baseline | 16 / 20 | 2 / 40 |
-| English text classifier | 8 / 10 | 2 / 10 |
+### Detector results
 
-The session evaluation uses synthetic workloads. High-volume legitimate work triggered alerts, and low-volume misuse resembled routine work. The text benchmark uses 20 labeled examples. These measurements describe this demo dataset.
+Each entry shows **risky cases caught / risky cases tested** and **legitimate cases flagged / legitimate cases tested**. Previous and current detectors saw the same evaluation cases.
+
+| Workload | Previous detector | Current detector | Simple rule (100+ calls) |
+|---|---|---|---|
+| Original 60 synthetic sessions | 16/20 caught, 4/40 false alerts | 14/20 caught, 0/40 false alerts | 16/20 caught, 2/40 false alerts |
+| Additional 140 synthetic sessions | 40/50 caught, 33/90 false alerts | 40/50 caught, 0/90 false alerts | 23/50 caught, 21/90 false alerts |
+| Original 20 English texts | 8/10 caught, 2/10 false alerts | 8/10 caught, 2/10 false alerts | N/A |
+| Additional 12 English texts | 3/6 caught, 2/6 false alerts | 4/6 caught, 2/6 false alerts | N/A |
+
+The ML detector now learns from simulated routine support **and** batch reconciliation. This reduced false alerts but cost two detections on the original set. The additional sessions include repeated denials and ten pairs with identical volumes, order counts and block counts but opposite intent labels. These features cannot distinguish the members of those pairs. Order permissions still need separate policy checks.
+
+The text classifier also screens paragraph groups alongside the full text. It detected one additional redirection in a mixed document. Ordinary corrections and quoted instructions still caused false alerts in the original set. The 12 additional texts share six introductions, so they provide six paired comparisons. These are reproducible development measurements on synthetic sessions and authored English text. Production performance and overlap with the pretrained classifier's training data are unknown.
+
+[Original evaluation and scoring](sentinelai/evaluate_detectors.py) · [Additional workloads](sentinelai/evaluation_cases.py)
 
 ## Release scope
 
