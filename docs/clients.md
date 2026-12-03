@@ -15,6 +15,8 @@ If the project already has a `.mcp.json`, merge the `sentinelai` entry into its 
 
 ## Codex CLI
 
+[Download the Codex setup walkthrough (MP4)](https://github.com/overhaulk/SentinelAI/releases/download/v0.1.0/SentinelAI-Codex-Setup.mp4)
+
 Run these commands from the client terminal that holds Sam's token:
 
 ```powershell
