@@ -4,7 +4,7 @@
 
 **Security and governance for AI agent tool calls.** SentinelAI checks what an assistant may read or send, routes sensitive actions to a manager, and records the policy behind each decision.
 
-**[Try the policy demo](https://huggingface.co/spaces/jexce/sentinelai)** · [Run the full gateway](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [Codex setup video](docs/clients.md#codex-cli) · [API reference](docs/reference.md) · [Download the v0.1.0 ZIP](https://github.com/overhaulk/SentinelAI/releases/download/v0.1.0/SentinelAI-v0.1.0.zip)
+**[Try the policy demo](https://huggingface.co/spaces/jexce/sentinelai)** · [Run the full gateway](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [Codex setup video](#codex-setup-walkthrough) · [API reference](docs/reference.md) · [Download the v0.1.0 ZIP](https://github.com/overhaulk/SentinelAI/releases/download/v0.1.0/SentinelAI-v0.1.0.zip)
 
 ## Features
 
@@ -46,6 +46,12 @@ flowchart TD
 | Investigate the blocked reply | Retrieve cited evidence and propose manager review of Sam’s otherwise permitted replies for 24 hours. |
 
 ## Quick start
+
+### Codex setup walkthrough
+
+![Animated walkthrough of connecting Codex to SentinelAI](docs/codex-setup.gif)
+
+[Setup commands](docs/clients.md#codex-cli) · [Download the original MP4 (1 min 28 sec)](https://github.com/overhaulk/SentinelAI/releases/download/v0.1.0/SentinelAI-Codex-Setup.mp4)
 
 ### Browser demo with Docker
 
