@@ -149,5 +149,3 @@ The text classifier also screens paragraph groups alongside the full text. It de
 ## Release scope
 
 This release runs on your own machine. It uses local bearer credentials, a test order database, structured reply drafts and a simulated Gmail sender. Text screening accepts extracted text through its API. A real mailbox, live infrastructure, hosted identity provider and multi-tenant deployment require additional integration. The governed actions are the tools exposed through this gateway.
-
-The repository layout and onboarding take inspiration from Microsoft’s [Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit). SentinelAI is an independent project.
