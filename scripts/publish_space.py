@@ -26,6 +26,10 @@ def main():
         archive = subprocess.check_output(["git", "archive", "--format=zip", revision], cwd=root)
         with zipfile.ZipFile(io.BytesIO(archive)) as snapshot:
             snapshot.extractall(folder)
+        # Hugging Face reads Space settings from the uploaded README.
+        readme = Path(folder) / "README.md"
+        metadata = '---\ntitle: SentinelAI\nemoji: \U0001f6e1\ufe0f\ncolorFrom: blue\ncolorTo: green\nsdk: docker\napp_port: 7860\n---\n\n'
+        readme.write_text(metadata + readme.read_text(encoding="utf-8"), encoding="utf-8")
         upload = hub.upload_folder(repo_id=repo, repo_type="space", folder_path=folder,
                                    ignore_patterns=[".github/**"], commit_message=f"Deploy SentinelAI {revision[:12]}")
     print(f"Space commit: {upload.oid}", flush=True)

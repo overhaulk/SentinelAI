@@ -1,17 +1,17 @@
----
-title: SentinelAI
-emoji: 🛡️
-colorFrom: blue
-colorTo: green
-sdk: docker
-app_port: 7860
----
+# SentinelAI
 
-# SentinelAI — Enterprise Agent Security & Governance
+[![Container verification](https://github.com/overhaulk/SentinelAI/actions/workflows/container.yml/badge.svg?branch=main)](https://github.com/overhaulk/SentinelAI/actions/workflows/container.yml) [![Latest release](https://img.shields.io/github/v/release/overhaulk/SentinelAI)](https://github.com/overhaulk/SentinelAI/releases/latest) [![GitHub stars](https://img.shields.io/github/stars/overhaulk/SentinelAI)](https://github.com/overhaulk/SentinelAI/stargazers) [![Hugging Face demo](https://img.shields.io/badge/Hugging_Face-policy_demo-FFD21E)](https://huggingface.co/spaces/jexce/sentinelai)
 
-SentinelAI is a Python MCP gateway for testing what an AI assistant may read, send, or change. Its support demo follows one order from a database lookup through an email reply, a policy decision, and an investigation. Every decision carries a reason and a request ID.
+**Security and governance for AI agent tool calls.** SentinelAI checks what an assistant may read or send, routes sensitive actions to a manager, and records the policy behind each decision.
 
-[Try the live policy demo](https://huggingface.co/spaces/jexce/sentinelai) · [Download the v0.1.0 ZIP](https://github.com/overhaulk/SentinelAI/releases/download/v0.1.0/SentinelAI-v0.1.0.zip) · [Quick start](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [Tools and HTTP API](docs/reference.md)
+**[Try the policy demo](https://huggingface.co/spaces/jexce/sentinelai)** · [Run the full gateway](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [API reference](docs/reference.md) · [Download the v0.1.0 ZIP](https://github.com/overhaulk/SentinelAI/releases/download/v0.1.0/SentinelAI-v0.1.0.zip)
+
+## Features
+
+- **Order and recipient checks.** Verify the employee's assignment, the customer's email address, and the source of any delivery address before a reply proceeds.
+- **Manager approvals.** Hold refund promises above INR 10,000 and recheck the exact draft when a manager approves it.
+- **Decision evidence.** Follow a request ID from the proposed action to the applicable policy and audit events. A simulated send receipt identifies replies that reached the demo outbox.
+- **Security investigation.** Score unusual bursts of tool calls, screen extracted text for prompt injection, and propose a temporary reply restriction for a manager to review.
 
 ## Problem statement
 
