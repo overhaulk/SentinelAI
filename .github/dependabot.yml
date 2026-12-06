@@ -4,6 +4,7 @@ updates:
     directory: /sentinelai
     schedule:
       interval: weekly
+      day: monday
   - package-ecosystem: docker
     directory: /
     schedule:
