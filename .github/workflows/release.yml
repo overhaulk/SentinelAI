@@ -1,0 +1,32 @@
+name: Attested source release
+on:
+  push:
+    tags: ["v*"]
+permissions: {}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Package tagged source
+        run: |
+          git archive --format=zip --prefix=SentinelAI/ -o SentinelAI-source.zip HEAD
+      - name: Sign build provenance
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: SentinelAI-source.zip
+      - name: Verify and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" SentinelAI-source.zip.sigstore
+          gh attestation verify SentinelAI-source.zip --bundle "$BUNDLE" --repo "$GITHUB_REPOSITORY"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes SentinelAI-source.zip SentinelAI-source.zip.sigstore

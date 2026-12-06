@@ -4,7 +4,7 @@
 
 **Security and governance for AI agent tool calls.** SentinelAI checks what an assistant may read or send, routes sensitive actions to a manager, and records the policy behind each decision.
 
-**[Try the policy demo](https://huggingface.co/spaces/jexce/sentinelai)** · [Run the full gateway](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [Codex setup video](#codex-setup-walkthrough) · [API reference](docs/reference.md) · [Download the v0.1.0 ZIP](https://github.com/overhaulk/SentinelAI/releases/download/v0.1.0/SentinelAI-v0.1.0.zip)
+**[Try the policy demo](https://huggingface.co/spaces/jexce/sentinelai)** · [Run the full gateway](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [Codex setup video](#codex-setup-walkthrough) · [API reference](docs/reference.md) · [Download the latest release](https://github.com/overhaulk/SentinelAI/releases/latest)
 
 ## Features
 
@@ -119,7 +119,7 @@ The MCP demo discovers the tools, reads a shipment, submits replies, and investi
 
 ## Packages, tests and model evaluation
 
-Installable Python dependencies are pinned in [requirements.txt](sentinelai/requirements.txt). FastAPI, Uvicorn and Pydantic provide the web service and input validation. The MCP SDK and HTTPX power the protocol and client. NumPy and scikit-learn score tool activity. ONNX Runtime and Tokenizers run the text classifier. SQLite ships with Python.
+Direct Python requirements are listed in [requirements.in](sentinelai/requirements.in). To refresh the transitive lock, run the uv command in the lockfile header from the repository root. The Docker build enforces the recorded hashes. Installable Python dependencies are pinned in [requirements.txt](sentinelai/requirements.txt). FastAPI, Uvicorn and Pydantic provide the web service and input validation. The MCP SDK and HTTPX power the protocol and client. NumPy and scikit-learn score tool activity. ONNX Runtime and Tokenizers run the text classifier. SQLite ships with Python.
 
 From `sentinelai/`, download the optional classifier to your user cache before running the full model evaluation. The downloader verifies both SHA-256 digests. The two assets total approximately 747 MB. [Upstream model and license](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2)
 
@@ -144,7 +144,7 @@ The ML detector now learns from simulated routine support **and** batch reconcil
 
 The text classifier also screens paragraph groups alongside the full text. It detected one additional redirection in a mixed document. Ordinary corrections and quoted instructions still caused false alerts in the original set. The 12 additional texts share six introductions, so they provide six paired comparisons. These are reproducible development measurements on synthetic sessions and authored English text. Production performance and overlap with the pretrained classifier's training data are unknown.
 
-[Original evaluation and scoring](sentinelai/evaluate_detectors.py) � [Additional workloads](sentinelai/evaluation_cases.py)
+[Original evaluation and scoring](sentinelai/evaluate_detectors.py) · [Additional workloads](sentinelai/evaluation_cases.py)
 
 ## Release scope
 
