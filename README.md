@@ -1,6 +1,6 @@
 # SentinelAI
 
-[![Container verification](https://github.com/overhaulk/SentinelAI/actions/workflows/container.yml/badge.svg?branch=main)](https://github.com/overhaulk/SentinelAI/actions/workflows/container.yml) [![Latest release](https://img.shields.io/github/v/release/overhaulk/SentinelAI)](https://github.com/overhaulk/SentinelAI/releases/latest) [![GitHub stars](https://img.shields.io/github/stars/overhaulk/SentinelAI)](https://github.com/overhaulk/SentinelAI/stargazers) [![Hugging Face demo](https://img.shields.io/badge/Hugging_Face-policy_demo-FFD21E)](https://huggingface.co/spaces/jexce/sentinelai)
+[![Container verification](https://github.com/overhaulk/SentinelAI/actions/workflows/container.yml/badge.svg?branch=main)](https://github.com/overhaulk/SentinelAI/actions/workflows/container.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/overhaulk/SentinelAI/badge)](https://scorecard.dev/viewer/?uri=github.com/overhaulk/SentinelAI) [![Latest release](https://img.shields.io/github/v/release/overhaulk/SentinelAI)](https://github.com/overhaulk/SentinelAI/releases/latest) [![GitHub stars](https://img.shields.io/github/stars/overhaulk/SentinelAI)](https://github.com/overhaulk/SentinelAI/stargazers) [![Hugging Face demo](https://img.shields.io/badge/Hugging_Face-policy_demo-FFD21E)](https://huggingface.co/spaces/jexce/sentinelai)
 
 **Security and governance for AI agent tool calls.** SentinelAI checks what an assistant may read or send, routes sensitive actions to a manager, and records the policy behind each decision.
 
