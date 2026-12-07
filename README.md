@@ -4,7 +4,7 @@
 
 **Security and governance for AI agent tool calls.** SentinelAI checks what an assistant may read or send, routes sensitive actions to a manager, and records the policy behind each decision.
 
-**[Try the policy demo](https://huggingface.co/spaces/jexce/sentinelai)** · [Run the full gateway](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [Codex setup video](#codex-setup-walkthrough) · [API reference](docs/reference.md) · [Download the latest release](https://github.com/overhaulk/SentinelAI/releases/latest)
+**[View evaluation results](docs/evaluations.md)** | **[Try the policy demo](https://huggingface.co/spaces/jexce/sentinelai)** · [Run the full gateway](#quick-start) · [Connect Claude Code or Codex](docs/clients.md) · [Codex setup video](#codex-setup-walkthrough) · [API reference](docs/reference.md) · [Download the latest release](https://github.com/overhaulk/SentinelAI/releases/latest)
 
 ## Features
 
