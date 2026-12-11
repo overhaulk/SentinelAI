@@ -87,3 +87,8 @@ class GovernanceTests(unittest.TestCase):
         _, decision = self.store.submit(self.users["mira"], Action("lookup", "4821"), self.orders)
         self.assertEqual(decision.rule, "access.assignment")
         self.assertEqual(decision.outcome, Outcome.BLOCK)
+
+    def test_unknown_action_kind(self):
+        _, decision = self.submit(Action("cancel", "4821"))
+        self.assertEqual(decision.rule, "action.invalid")
+        self.assertEqual(decision.outcome, Outcome.BLOCK)
