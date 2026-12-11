@@ -77,6 +77,8 @@ class GovernanceTests(unittest.TestCase):
         result = review(with_store, request_id, self.users["mira"], self.users, self.orders, approve=True)
         self.assertEqual(result.outcome, Outcome.ALLOW)
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_unknown_order_matches_unassigned_response(self):
+        _, unknown = self.submit(Action("lookup", "9999"))
+        _, unassigned = self.submit(Action("lookup", "4822"))
+        self.assertEqual(unknown, unassigned)
+        self.assertEqual(unknown.outcome, Outcome.BLOCK)
