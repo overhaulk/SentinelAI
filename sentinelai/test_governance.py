@@ -168,3 +168,11 @@ class GovernanceTests(unittest.TestCase):
         decision = self.resolve(key)
         self.assertEqual(decision.rule, "privacy.recipient")
         self.assertEqual(decision.outcome, Outcome.BLOCK)
+
+    def test_revoked_source_assignment_before_review(self):
+        self.orders["4822"] = replace(self.orders["4822"], assigned_to="sam",
+                                     customer_id=self.orders["4821"].customer_id)
+        key, held = self.submit(replace(self.reply, address_order_id="4822"))
+        self.assertEqual(held.outcome, Outcome.HOLD)
+        self.orders["4822"] = replace(self.orders["4822"], assigned_to="lee")
+        self.assertEqual(self.resolve(key).rule, "access.source")
