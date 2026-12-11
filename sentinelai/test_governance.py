@@ -117,3 +117,8 @@ class GovernanceTests(unittest.TestCase):
         _, decision = self.submit(replace(self.reply, address_order_id="9999", thread_id="thread-4821"))
         self.assertEqual(decision.rule, "privacy.address")
         self.assertEqual(len(self.store.history()), 1)
+
+    def test_same_customer_unassigned_address_source(self):
+        self.orders["4822"] = replace(self.orders["4822"], customer_id=self.orders["4821"].customer_id)
+        _, decision = self.submit(replace(self.reply, address_order_id="4822"))
+        self.assertEqual(decision.rule, "access.source")
