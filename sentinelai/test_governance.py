@@ -161,3 +161,10 @@ class GovernanceTests(unittest.TestCase):
         decision = self.resolve(key, reviewer="sam")
         self.assertEqual(decision.rule, "review.role")
         self.assertEqual(self.store.history()[-1]["outcome"], "REVIEW_DENIED")
+
+    def test_recipient_change_during_review(self):
+        key, _ = self.submit(self.reply)
+        self.orders["4821"] = replace(self.orders["4821"], verified_email="updated@example.com")
+        decision = self.resolve(key)
+        self.assertEqual(decision.rule, "privacy.recipient")
+        self.assertEqual(decision.outcome, Outcome.BLOCK)
