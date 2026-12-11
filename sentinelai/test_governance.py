@@ -204,3 +204,12 @@ class GovernanceTests(unittest.TestCase):
                 self.submit(replace(self.reply, refund_rupees=0, thread_id="thread-4821"))
         self.assertEqual(self.store.history(), [])
         self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM session_signals").fetchone()[0], 0)
+
+    def test_failed_approval_send_can_be_retried(self):
+        from unittest.mock import patch
+        key, _ = self.submit(replace(self.reply, thread_id="thread-4821"))
+        with patch.object(self.store, "send_simulated", side_effect=RuntimeError("Mailbox unavailable")):
+            with self.assertRaises(RuntimeError):
+                self.resolve(key)
+        self.assertEqual(self.store.inspect_request(key, self.users["mira"])["outcome"], "HOLD")
+        self.assertEqual(self.resolve(key).outcome, Outcome.ALLOW)
