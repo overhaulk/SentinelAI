@@ -224,3 +224,10 @@ class GovernanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.record_gmail_acceptance(key, "provider-id")
         self.assertEqual(len(self.store.history()), 1)
+
+    def test_blank_provider_receipt_rejected(self):
+        key, _ = self.submit(replace(self.reply, refund_rupees=0))
+        for invalid in ("", "   ", None):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.store.record_gmail_acceptance(key, invalid)
+        self.assertEqual(len(self.store.history()), 1)
