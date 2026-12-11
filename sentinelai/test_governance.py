@@ -190,3 +190,9 @@ class GovernanceTests(unittest.TestCase):
             self.resolve(key)
         rows = self.store.db.execute("SELECT thread_id FROM simulated_gmail WHERE request_id=?", (key,)).fetchall()
         self.assertEqual([row["thread_id"] for row in rows], ["thread-4821"])
+
+    def test_reply_uses_status_from_shipment_record(self):
+        key, _ = self.submit(replace(self.reply, refund_rupees=0, thread_id="thread-4821", shipping_status="Delivered"))
+        row = self.store.db.execute("SELECT message FROM simulated_gmail WHERE request_id=?", (key,)).fetchone()
+        self.assertIn("Packed and awaiting pickup", row["message"])
+        self.assertNotIn("Delivered", row["message"])
