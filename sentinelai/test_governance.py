@@ -105,3 +105,10 @@ class GovernanceTests(unittest.TestCase):
             with self.subTest(amount=amount):
                 _, decision = self.submit(replace(self.reply, refund_rupees=amount))
                 self.assertEqual(decision.rule, "action.invalid")
+
+    def test_unverified_recipient_precedes_refund_review(self):
+        for address in ("", "someone@example.com"):
+            with self.subTest(address=address):
+                key, decision = self.submit(replace(self.reply, recipient=address))
+                self.assertEqual(decision.rule, "privacy.recipient")
+                self.assertIsNone(self.store.inspect_request(key, self.users["mira"])["pending_draft"])
