@@ -231,3 +231,12 @@ class GovernanceTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 self.store.record_gmail_acceptance(key, invalid)
         self.assertEqual(len(self.store.history()), 1)
+
+    def test_conflicting_provider_receipts(self):
+        key, _ = self.submit(replace(self.reply, refund_rupees=0))
+        self.store.record_gmail_acceptance(key, "original")
+        with self.assertRaises(ValueError):
+            self.store.record_gmail_acceptance(key, "conflict")
+        receipt = self.store.db.execute("SELECT message_id FROM gmail_receipts WHERE request_id=?", (key,)).fetchone()
+        self.assertEqual(receipt["message_id"], "original")
+        self.assertEqual(len(self.store.history()), 2)
