@@ -82,3 +82,8 @@ class GovernanceTests(unittest.TestCase):
         _, unassigned = self.submit(Action("lookup", "4822"))
         self.assertEqual(unknown, unassigned)
         self.assertEqual(unknown.outcome, Outcome.BLOCK)
+
+    def test_manager_cannot_use_support_lookup(self):
+        _, decision = self.store.submit(self.users["mira"], Action("lookup", "4821"), self.orders)
+        self.assertEqual(decision.rule, "access.assignment")
+        self.assertEqual(decision.outcome, Outcome.BLOCK)
