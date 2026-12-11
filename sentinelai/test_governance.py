@@ -176,3 +176,9 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(held.outcome, Outcome.HOLD)
         self.orders["4822"] = replace(self.orders["4822"], assigned_to="lee")
         self.assertEqual(self.resolve(key).rule, "access.source")
+
+    def test_declined_thread_has_no_outbox_entry(self):
+        key, _ = self.submit(replace(self.reply, thread_id="thread-4821"))
+        self.resolve(key, approve=False)
+        self.assertIsNone(self.store.db.execute("SELECT 1 FROM simulated_gmail WHERE request_id=?", (key,)).fetchone())
+        self.assertEqual([row["outcome"] for row in self.store.history()], ["HOLD", "BLOCK"])
