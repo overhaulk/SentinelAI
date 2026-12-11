@@ -240,3 +240,14 @@ class GovernanceTests(unittest.TestCase):
         receipt = self.store.db.execute("SELECT message_id FROM gmail_receipts WHERE request_id=?", (key,)).fetchone()
         self.assertEqual(receipt["message_id"], "original")
         self.assertEqual(len(self.store.history()), 2)
+
+    def test_reopened_store_deduplicates_receipt(self):
+        key, _ = self.submit(replace(self.reply, refund_rupees=0))
+        self.store.record_gmail_acceptance(key, "stable-id")
+        with_store = Store(self.path)
+        self.addCleanup(with_store.close)
+        with_store.record_gmail_acceptance(key, "stable-id")
+        self.assertEqual([r["outcome"] for r in with_store.history()], ["ALLOW", "GMAIL_ACCEPTED"])
+
+if __name__ == "__main__":
+    unittest.main()
