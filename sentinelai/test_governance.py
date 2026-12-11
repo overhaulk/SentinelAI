@@ -112,3 +112,8 @@ class GovernanceTests(unittest.TestCase):
                 key, decision = self.submit(replace(self.reply, recipient=address))
                 self.assertEqual(decision.rule, "privacy.recipient")
                 self.assertIsNone(self.store.inspect_request(key, self.users["mira"])["pending_draft"])
+
+    def test_missing_address_source(self):
+        _, decision = self.submit(replace(self.reply, address_order_id="9999", thread_id="thread-4821"))
+        self.assertEqual(decision.rule, "privacy.address")
+        self.assertEqual(len(self.store.history()), 1)
