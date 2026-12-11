@@ -140,3 +140,10 @@ class GovernanceTests(unittest.TestCase):
         key, decision = self.submit(replace(self.reply, refund_rupees=10001))
         self.assertEqual(decision.rule, "refund.manager")
         self.assertIn("10,001", self.store.inspect_request(key, self.users["mira"])["pending_draft"])
+
+    def test_deactivated_submitter_blocks_approval(self):
+        key, _ = self.submit(self.reply)
+        del self.users["sam"]
+        decision = self.resolve(key)
+        self.assertEqual(decision.rule, "access.actor")
+        self.assertEqual(decision.outcome, Outcome.BLOCK)
