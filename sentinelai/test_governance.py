@@ -154,3 +154,10 @@ class GovernanceTests(unittest.TestCase):
         denied = review(self.store, key, former_manager, self.users, self.orders, approve=True)
         self.assertEqual(denied.rule, "review.role")
         self.assertEqual(self.store.inspect_request(key, self.users["sam"])["outcome"], "HOLD")
+
+    def test_promoted_submitter_cannot_self_approve(self):
+        key, _ = self.submit(self.reply)
+        self.users["sam"] = replace(self.users["sam"], role="manager")
+        decision = self.resolve(key, reviewer="sam")
+        self.assertEqual(decision.rule, "review.role")
+        self.assertEqual(self.store.history()[-1]["outcome"], "REVIEW_DENIED")
