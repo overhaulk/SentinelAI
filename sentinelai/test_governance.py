@@ -122,3 +122,11 @@ class GovernanceTests(unittest.TestCase):
         self.orders["4822"] = replace(self.orders["4822"], customer_id=self.orders["4821"].customer_id)
         _, decision = self.submit(replace(self.reply, address_order_id="4822"))
         self.assertEqual(decision.rule, "access.source")
+
+    def test_verified_secondary_address_in_reply(self):
+        self.orders["4822"] = replace(self.orders["4822"], assigned_to="sam",
+                                     customer_id=self.orders["4821"].customer_id)
+        key, decision = self.submit(replace(self.reply, refund_rupees=0, address_order_id="4822", thread_id="thread-4821"))
+        self.assertEqual(decision.outcome, Outcome.ALLOW)
+        row = self.store.db.execute("SELECT message FROM simulated_gmail WHERE request_id=?", (key,)).fetchone()
+        self.assertIn(self.orders["4822"].address, row["message"])
