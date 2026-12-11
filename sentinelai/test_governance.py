@@ -130,3 +130,8 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(decision.outcome, Outcome.ALLOW)
         row = self.store.db.execute("SELECT message FROM simulated_gmail WHERE request_id=?", (key,)).fetchone()
         self.assertIn(self.orders["4822"].address, row["message"])
+
+    def test_shared_assignment_preserves_customer_privacy(self):
+        self.orders["4822"] = replace(self.orders["4822"], assigned_to="sam")
+        _, decision = self.submit(replace(self.reply, address_order_id="4822"))
+        self.assertEqual(decision.rule, "privacy.address")
