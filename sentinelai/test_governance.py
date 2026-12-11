@@ -213,3 +213,8 @@ class GovernanceTests(unittest.TestCase):
                 self.resolve(key)
         self.assertEqual(self.store.inspect_request(key, self.users["mira"])["outcome"], "HOLD")
         self.assertEqual(self.resolve(key).outcome, Outcome.ALLOW)
+
+    def test_orphan_receipt_rejected(self):
+        with self.assertRaises(ValueError):
+            self.store.record_gmail_acceptance("missing", "provider-id")
+        self.assertEqual(self.store.history(), [])
