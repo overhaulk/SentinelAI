@@ -99,3 +99,9 @@ class GovernanceTests(unittest.TestCase):
             with self.subTest(field=field):
                 _, decision = self.submit(replace(lookup, **field))
                 self.assertEqual(decision.rule, "action.invalid")
+
+    def test_invalid_refund_values(self):
+        for amount in (-1, True, 1.5, "20000"):
+            with self.subTest(amount=amount):
+                _, decision = self.submit(replace(self.reply, refund_rupees=amount))
+                self.assertEqual(decision.rule, "action.invalid")
