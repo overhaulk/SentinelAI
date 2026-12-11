@@ -196,3 +196,11 @@ class GovernanceTests(unittest.TestCase):
         row = self.store.db.execute("SELECT message FROM simulated_gmail WHERE request_id=?", (key,)).fetchone()
         self.assertIn("Packed and awaiting pickup", row["message"])
         self.assertNotIn("Delivered", row["message"])
+
+    def test_outbox_failure_rolls_back_decision(self):
+        from unittest.mock import patch
+        with patch.object(self.store, "send_simulated", side_effect=RuntimeError("Mailbox unavailable")):
+            with self.assertRaises(RuntimeError):
+                self.submit(replace(self.reply, refund_rupees=0, thread_id="thread-4821"))
+        self.assertEqual(self.store.history(), [])
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM session_signals").fetchone()[0], 0)
