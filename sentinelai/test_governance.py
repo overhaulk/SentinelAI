@@ -135,3 +135,8 @@ class GovernanceTests(unittest.TestCase):
         self.orders["4822"] = replace(self.orders["4822"], assigned_to="sam")
         _, decision = self.submit(replace(self.reply, address_order_id="4822"))
         self.assertEqual(decision.rule, "privacy.address")
+
+    def test_first_rupee_above_limit_requires_review(self):
+        key, decision = self.submit(replace(self.reply, refund_rupees=10001))
+        self.assertEqual(decision.rule, "refund.manager")
+        self.assertIn("10,001", self.store.inspect_request(key, self.users["mira"])["pending_draft"])
