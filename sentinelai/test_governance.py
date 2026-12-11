@@ -92,3 +92,10 @@ class GovernanceTests(unittest.TestCase):
         _, decision = self.submit(Action("cancel", "4821"))
         self.assertEqual(decision.rule, "action.invalid")
         self.assertEqual(decision.outcome, Outcome.BLOCK)
+
+    def test_lookup_with_reply_fields(self):
+        lookup = Action("lookup", "4821")
+        for field in ({"recipient": "ravi@example.com"}, {"refund_rupees": 1}, {"address_order_id": "4821"}):
+            with self.subTest(field=field):
+                _, decision = self.submit(replace(lookup, **field))
+                self.assertEqual(decision.rule, "action.invalid")
