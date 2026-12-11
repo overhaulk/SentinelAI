@@ -218,3 +218,9 @@ class GovernanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.record_gmail_acceptance("missing", "provider-id")
         self.assertEqual(self.store.history(), [])
+
+    def test_lookup_cannot_have_delivery_receipt(self):
+        key, _ = self.submit(Action("lookup", "4821"))
+        with self.assertRaises(ValueError):
+            self.store.record_gmail_acceptance(key, "provider-id")
+        self.assertEqual(len(self.store.history()), 1)
