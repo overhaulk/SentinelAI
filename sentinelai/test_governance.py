@@ -147,3 +147,10 @@ class GovernanceTests(unittest.TestCase):
         decision = self.resolve(key)
         self.assertEqual(decision.rule, "access.actor")
         self.assertEqual(decision.outcome, Outcome.BLOCK)
+
+    def test_removed_manager_cannot_review(self):
+        key, _ = self.submit(self.reply)
+        former_manager = self.users.pop("mira")
+        denied = review(self.store, key, former_manager, self.users, self.orders, approve=True)
+        self.assertEqual(denied.rule, "review.role")
+        self.assertEqual(self.store.inspect_request(key, self.users["sam"])["outcome"], "HOLD")
