@@ -182,3 +182,11 @@ class GovernanceTests(unittest.TestCase):
         self.resolve(key, approve=False)
         self.assertIsNone(self.store.db.execute("SELECT 1 FROM simulated_gmail WHERE request_id=?", (key,)).fetchone())
         self.assertEqual([row["outcome"] for row in self.store.history()], ["HOLD", "BLOCK"])
+
+    def test_repeated_approval_sends_once(self):
+        key, _ = self.submit(replace(self.reply, thread_id="thread-4821"))
+        self.resolve(key)
+        with self.assertRaises(ValueError):
+            self.resolve(key)
+        rows = self.store.db.execute("SELECT thread_id FROM simulated_gmail WHERE request_id=?", (key,)).fetchall()
+        self.assertEqual([row["thread_id"] for row in rows], ["thread-4821"])
